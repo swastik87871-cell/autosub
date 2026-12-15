@@ -38,8 +38,8 @@ Sample output (clip 1):
 ```
 3
 00:00:11,790 --> 00:00:15,210
-I know Donnarumma made that very good
-save from Mbappe.
+I know Donnarumma made that
+very good save from Mbappe.
 ```
 
 **Takeaways:**
