@@ -4,7 +4,7 @@ env.allowLocalModels = false; let made, which;
 onmessage = async ({ data: { sound, parts, model, language, task } }) => {
   try {
     if (which !== model) {
-      const files = {}; made = await pipeline('automatic-speech-recognition', 'onnx-community/' + model, { dtype: 'q8', device: 'wasm', progress_callback: p => { if (p.status === 'progress' && p.file && p.total) { files[p.file] = [p.loaded, p.total]; const v = Object.values(files); postMessage({ got: v.reduce((n, x) => n + x[0], 0), all: v.reduce((n, x) => n + x[1], 0) }); } } }); which = model;
+      const files = {}; made = await pipeline('automatic-speech-recognition', model.split('@')[0], { revision: model.split('@')[1] || 'main', dtype: 'q8', device: 'wasm', progress_callback: p => { if (p.status === 'progress' && p.file && p.total) { files[p.file] = [p.loaded, p.total]; const v = Object.values(files); postMessage({ got: v.reduce((n, x) => n + x[0], 0), all: v.reduce((n, x) => n + x[1], 0) }); } } }); which = model;
     }
     const words = [];
     for (let i = 0; i < parts.length; i++) {
