@@ -23,8 +23,7 @@ textarea{width:100%;min-height:58px;padding:8px 10px;border:1px solid #8b867c;ba
 <p class="muted">Up to 10 minutes. The sample is a computer voice, 15 seconds long.</p>
 <section id="work" hidden>
   <video id="v" controls playsinline></video>
-  <div class="row"><label class="f">Language spoken<select id="lang"><option value="en">English</option><option value="hi">Hindi, in English letters</option><option value="ur">Urdu</option><option value="es">Spanish</option><option value="fr">French</option></select></label>
-  <label class="f">Write captions in<select id="task"><option value="transcribe">The same language</option><option value="translate">English</option></select></label>
+  <div class="row"><label class="f">Language spoken<select id="lang"><option value="en">English</option><option value="hi">Hindi or Urdu, in English letters</option><option value="es">Spanish</option></select></label>
   <label class="f">Speech model<select id="model"><option value="whisper-base_timestamped">Better words, about 100 MB</option><option value="whisper-tiny_timestamped">Faster, about 65 MB</option></select></label></div>
   <p class="muted">The model is downloaded once and then kept by your browser. On mobile data, choose the faster one.</p>
   <div class="row"><button type="button" class="main" id="go">Write the captions</button></div>
@@ -33,6 +32,6 @@ textarea{width:100%;min-height:58px;padding:8px 10px;border:1px solid #8b867c;ba
 <section id="done" hidden><h2>Check the words</h2><p>Fix anything that is wrong. The captions on the video change as you type.</p>
   <div class="row"><button type="button" class="main" id="save">Download subtitles (.srt)</button></div><p class="muted">The .srt file opens in CapCut, DaVinci Resolve, Premiere and YouTube.</p><ol id="cues"></ol></section>
 <h2>Good to know</h2>
-<p>English works best. Hindi and Hinglish come out in English letters, like “kal milte hain”. French and Urdu need the most fixing. Music under the voice, or several people talking at once, also causes mistakes.</p>
+<p>English works best. Hindi, Urdu and Hinglish come out in English letters, like “kal milte hain”. Music under the voice, or several people talking at once, causes mistakes.</p>
 <p>The version for a laptop uses a bigger model and works without internet. The Hindi model was trained by <a href="https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Swift" style="color:inherit">Oriserve</a>. <a href="https://github.com/swastik87871-cell/autosub" style="color:inherit">See the code</a></p>
 </main><script type="module" src="app.js"></script></body></html>
