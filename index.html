@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>autosub: captions for your video</title>
-<meta name="description" content="Pick a video and get captions you can download. It runs on your own device, so nothing is uploaded.">
+<meta name="description" content="Pick a video, get captions, and save it with the captions on it. It runs on your own device, so nothing is uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230B0B0B'/%3E%3Cpath d='M2 9h8v2H2zM11 9h3v2h-3zM2 12h4v2H2zM7 12h7v2H7z' fill='%23FF5000'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#EFEDEA;color:#0B0B0B;font:17px/1.5 system-ui,"Segoe UI",sans-serif}
@@ -18,7 +18,7 @@ textarea{width:100%;min-height:58px;padding:8px 10px;border:1px solid #8b867c;ba
 @media(prefers-reduced-motion:reduce){#line i{transition:none}}
 </style></head><body><main>
 <h1>Captions for your video</h1>
-<p>Pick a video. This page listens to it and writes the captions. Everything happens on your own device, so the video is never uploaded.</p>
+<p>Pick a video. This page listens to it, writes the captions, and saves the video with the captions on it. Everything happens on your own device, so the video is never uploaded.</p>
 <div class="row"><label class="file main"><input type="file" id="file" accept="video/*,audio/*">Pick a video</label><button type="button" id="sample">Try the sample clip</button></div>
 <p class="muted">Up to 10 minutes. The sample is a computer voice, 15 seconds long.</p>
 <section id="work" hidden>
@@ -30,7 +30,7 @@ textarea{width:100%;min-height:58px;padding:8px 10px;border:1px solid #8b867c;ba
   <div id="wait" hidden><div id="line"><i></i></div></div><p id="say" role="status"></p>
 </section>
 <section id="done" hidden><h2>Check the words</h2><p>Fix anything that is wrong. The captions on the video change as you type.</p>
-  <div class="row"><button type="button" class="main" id="save">Download subtitles (.srt)</button></div><p class="muted">The .srt file opens in CapCut, DaVinci Resolve, Premiere and YouTube.</p><ol id="cues"></ol></section>
+  <div class="row"><button type="button" class="main" id="film">Save video with captions</button><button type="button" id="save">Download subtitles (.srt)</button></div><p class="muted">The video is saved as an MP4, up to 1080p. The .srt file is for CapCut, DaVinci Resolve, Premiere and YouTube.</p><ol id="cues"></ol></section>
 <h2>Good to know</h2>
 <p>English works best. Hindi, Urdu and Hinglish come out in English letters, like “kal milte hain”. Music under the voice, or several people talking at once, causes mistakes.</p>
 <p>The version for a laptop uses a bigger model and works without internet. The Hindi model was trained by <a href="https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Swift" style="color:inherit">Oriserve</a>. <a href="https://github.com/swastik87871-cell/autosub" style="color:inherit">See the code</a></p>

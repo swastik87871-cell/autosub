@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can autosub save videos here?</title></head>
+<body style="margin:24px;font:20px/1.5 system-ui,sans-serif"><p id="say" role="status">Checking. This takes up to a minute.</p>
+<script type="module">
+// Saves the sample with one caption on it, then looks for the white letters and the sound in the result. Works on a phone too.
+import { film, fit } from './film.js';
+const say = text => { document.getElementById('say').textContent = text; };
+async function white(v, at) {
+  await new Promise(ok => { v.onseeked = ok; v.currentTime = at; }); const c = document.createElement('canvas'), pen = c.getContext('2d'); c.width = v.videoWidth; c.height = v.videoHeight; pen.drawImage(v, 0, 0);
+  return pen.getImageData(0, Math.round(c.height * .82), c.width, Math.round(c.height * .15)).data.filter((x, i) => i % 4 === 0 && x > 200).length;
+}
+try {
+  const rows = fit('This page writes the captions for you', 30, 1, s => s.length).join('|'); if (rows !== 'This page writes the|captions for you') throw new Error('rows: ' + rows);
+  const start = performance.now(), out = await film(await (await fetch('sample.mp4')).blob(), [[0, 5, 'Can you read this?']], p => say(`Checking, ${Math.round(p * 100)}%`)), took = Math.round((performance.now() - start) / 1000);
+  const v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('the new video does not open')); v.src = URL.createObjectURL(out); });
+  const on = await white(v, 2), off = await white(v, 8), sound = (await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await out.arrayBuffer())).duration;
+  if (on < 500 || off > on / 10 || Math.abs(v.duration - sound) > .5) throw new Error(`white dots with a caption ${on}, without ${off}, video ${v.duration} s, sound ${sound} s`);
+  say(`OK. This browser can save videos with captions. The sample took ${took} seconds.`);
+} catch (e) { say('PROBLEM: ' + (e?.message || e)); }
+</script></body></html>
