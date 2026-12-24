@@ -1,0 +1,40 @@
+import { group, pieces, srt, time, vtt } from './subs.js';
+const $ = id => document.getElementById(id), v = $('v'); let file, cues = [], name = 'captions', worker, busy = false, track, link;
+const say = (text, x) => { $('say').textContent = text; $('wait').hidden = x === undefined; if (x !== undefined) $('line').firstElementChild.style.width = x * 100 + '%'; };
+function pick(f, title) {
+  if (!f || busy) return; file = f; name = (title || f.name || 'captions').replace(/\.[^.]+$/, ''); cues = []; if (link) URL.revokeObjectURL(link); track?.remove(); track = null;
+  v.src = link = URL.createObjectURL(f); $('work').hidden = false; $('done').hidden = true; say(''); $('work').scrollIntoView({ block: 'start' });
+}
+$('file').onchange = e => { pick(e.target.files[0]); e.target.value = ''; };
+$('sample').onclick = async () => { try { const r = await fetch('sample.wav'); if (!r.ok) throw 0; $('lang').value = 'en'; pick(await r.blob(), 'sample.wav'); } catch { $('work').hidden = false; say('The sample could not be loaded. Check your internet and try again.'); } };
+
+async function listen() {  // the sound of the file, as one channel at the speed Whisper wants
+  const box = new OfflineAudioContext(1, 1, 16000), raw = await box.decodeAudioData(await file.arrayBuffer()).catch(() => { throw new Error('This browser could not read the sound in that file. Try an MP4 or MP3, or open this page in Chrome.'); });
+  if (raw.duration > 600) throw new Error('That is longer than 10 minutes. Cut it into shorter parts, or use the laptop version.');
+  const one = new Float32Array(raw.length); for (let c = 0; c < raw.numberOfChannels; c++) { const d = raw.getChannelData(c); for (let i = 0; i < d.length; i++) one[i] += d[i] / raw.numberOfChannels; } return one;
+}
+$('go').onclick = async () => {
+  if (busy) return; busy = true; $('go').disabled = $('file').disabled = $('sample').disabled = true; $('done').hidden = true;
+  try {
+    say('Listening to the file', .02); const sound = await listen(), parts = pieces(sound); if (!parts.length) throw new Error('No speech was found in this file.');
+    worker ||= new Worker('worker.js', { type: 'module' }); const start = performance.now();
+    const words = await new Promise((ok, no) => {
+      worker.onerror = () => { worker = null; no(new Error('It could not start. It needs the internet the first time, and a recent browser.')); };
+      worker.onmessage = ({ data: d }) => {
+        if (d.words) ok(d.words); else if (d.failed) { console.error(d.failed); no(new Error('It could not finish. Check your internet, or try the faster model.')); }
+        else if (d.parts) say(d.parts > 1 ? `Writing part ${d.part + 1} of ${d.parts}` : 'Writing the captions', .4 + .6 * (d.part + .3) / d.parts); else if (d.got < d.all) say(`Getting the speech model, ${Math.round(d.got / 1e6)} MB`, .4 * d.got / Math.max(d.all, 6e7));
+      };
+      worker.postMessage({ sound, parts, model: $('model').value, language: $('lang').value, task: $('task').value });
+    });
+    cues = group(words).filter(c => c[2]); if (!cues.length) throw new Error('No speech was found in this file.');
+    list(); show(); $('done').hidden = false; say(`${cues.length} captions in ${Math.round((performance.now() - start) / 1000)} seconds. Press play to see them.`);
+  } catch (e) { say(e.message); } finally { busy = false; $('go').disabled = $('file').disabled = $('sample').disabled = false; }
+};
+function show() { track?.remove(); track = document.createElement('track'); track.kind = 'captions'; track.label = 'Captions'; track.src = URL.createObjectURL(new Blob([vtt(cues)], { type: 'text/vtt' })); track.default = true; v.append(track); track.track.mode = 'showing'; }
+function list() {
+  $('cues').replaceChildren(...cues.map((c, i) => {
+    const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('textarea'); b.type = 'button'; b.textContent = time(c[0]).slice(3, 8); b.setAttribute('aria-label', `Play from ${b.textContent}`); b.onclick = () => { v.currentTime = c[0]; v.play(); };
+    t.value = c[2]; t.setAttribute('aria-label', `Caption ${i + 1}`); t.oninput = () => { c[2] = t.value.replace(/\s+/g, ' ').trim(); clearTimeout(show.t); show.t = setTimeout(show, 400); }; li.append(b, t); return li;
+  }));
+}
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([srt(cues.filter(c => c[2]))], { type: 'application/x-subrip' })); a.download = name + '.srt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
