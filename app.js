@@ -6,6 +6,7 @@ function pick(f, title) {
   if (!f || busy) return; file = f; name = (title || f.name || 'captions').replace(/\.[^.]+$/, ''); cues = []; if (link) URL.revokeObjectURL(link); track?.remove(); track = null;
   v.src = link = URL.createObjectURL(f); $('work').hidden = false; $('done').hidden = true; say(''); $('work').scrollIntoView({ block: 'start' });
 }
+$('inapp').hidden = !/Instagram/.test(navigator.userAgent);
 $('file').onchange = e => { pick(e.target.files[0]); e.target.value = ''; };
 $('sample').onclick = async () => { try { const r = await fetch('sample.mp4'); if (!r.ok) throw 0; $('lang').value = 'en'; $('lang').onchange(); pick(await r.blob(), 'sample.mp4'); } catch { $('work').hidden = false; say('The sample could not be loaded. Check your internet and try again.'); } };
 
