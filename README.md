@@ -1,5 +1,7 @@
 # autosub: offline auto-subtitles for video editors
 
+**Live:** https://swastik87871-cell.github.io/autosub/ · Captions in your browser: free, no sign-up, nothing is uploaded, and you can save the video with the captions on it. The rest of this page is about the laptop version.
+
 One command turns a video into a ready-to-import `.srt` subtitle file. It runs fully offline on an ordinary laptop CPU (built and tested for an Intel i3), with no paid API and no upload.
 
 ```
