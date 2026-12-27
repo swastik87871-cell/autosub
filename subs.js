@@ -1,5 +1,5 @@
 // The subtitle rules of autosub.py, line for line: at most 2 lines of 42 letters, at most 6 seconds, and a new subtitle after each sentence.
-export const MAX_LINE = 42, MAX_LINES = 2, MAX_SECONDS = 6;
+export const MAX_LINE = 42, MAX_SECONDS = 6;
 export function time(seconds, dot = ',') {
   let ms = Math.round(seconds * 1000); const h = Math.floor(ms / 3600000); ms %= 3600000; const m = Math.floor(ms / 60000); ms %= 60000; const s = Math.floor(ms / 1000);
   return [h, m, s].map(n => String(n).padStart(2, '0')).join(':') + dot + String(ms % 1000).padStart(3, '0');
@@ -13,7 +13,8 @@ export function wrap(text) {
 export function group(words) {
   const cues = []; let cur = []; const say = l => l.map(w => w[2]).join('').trim(), close = () => { cues.push([cur[0][0], cur.at(-1)[1], say(cur)]); cur = []; };
   for (const w of words) {
-    if (cur.length && (say([...cur, w]).length > MAX_LINE * MAX_LINES || w[1] - cur[0][0] > MAX_SECONDS)) close();
+    // measure the wrapped lines: 84 letters can split into 45 and 38
+    if (cur.length && (wrap(say([...cur, w])).split('\n').some(l => l.length > MAX_LINE) || w[1] - cur[0][0] > MAX_SECONDS)) close();
     cur.push(w); if (/[.?!।]$/.test(w[2].trimEnd())) close();
   }
   if (cur.length) close(); return cues;
