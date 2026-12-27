@@ -9,7 +9,6 @@ import time
 from pathlib import Path
 
 MAX_LINE = 42      # characters per subtitle line (common broadcast/Netflix limit)
-MAX_LINES = 2      # lines per cue
 MAX_SECONDS = 6.0  # longest a single cue stays on screen
 
 
@@ -31,7 +30,7 @@ def wrap(text):
         score = max(len(a), len(b))
         if best is None or score < best[0]:
             best = (score, f"{a}\n{b}")
-    return best[1]
+    return best[1] if best else text  # no space to split at, as in Thai or a long link
 
 
 def group_words(words):
@@ -40,13 +39,14 @@ def group_words(words):
     for w in words:
         if cur:
             text = "".join(x[2] for x in cur + [w]).strip()
-            too_long = len(text) > MAX_LINE * MAX_LINES or w[1] - cur[0][0] > MAX_SECONDS
+            # measure the wrapped lines: 84 characters can split into 45 and 38
+            too_long = max(map(len, wrap(text).split("\n"))) > MAX_LINE or w[1] - cur[0][0] > MAX_SECONDS
             if too_long:
                 cues.append((cur[0][0], cur[-1][1], "".join(x[2] for x in cur).strip()))
                 cur = []
         cur.append(w)
         # end a cue at sentence boundaries so subtitles don't straddle sentences
-        if w[2].rstrip().endswith((".", "?", "!")):
+        if w[2].rstrip().endswith((".", "?", "!", "।")):  # the last one ends a Hindi sentence
             cues.append((cur[0][0], cur[-1][1], "".join(x[2] for x in cur).strip()))
             cur = []
     if cur:
@@ -72,15 +72,22 @@ def main():
     if not args.input.is_file():
         p.error(f"file not found: {args.input}")
     out = args.output or args.input.with_suffix(".srt")
+    if out.is_dir() or not out.parent.is_dir():  # checked now, because saving comes after the long part
+        p.error(f"can't save to {out}: give a file name in a folder that exists")
 
-    from faster_whisper import WhisperModel  # slow import, keep --help fast
+    from faster_whisper import WhisperModel, decode_audio  # slow import, keep --help fast
+
+    try:
+        sound = decode_audio(str(args.input))
+    except IndexError:  # how a video without a sound track fails
+        p.error(f"no sound track in {args.input}")
 
     print(f"Loading '{args.model}' model (first run downloads it)...")
     model = WhisperModel(args.model, device="cpu", compute_type="int8")
 
     t0 = time.time()
     segments, info = model.transcribe(
-        str(args.input),
+        sound,
         language=args.language,
         task="translate" if args.translate else "transcribe",
         beam_size=5,

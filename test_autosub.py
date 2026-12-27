@@ -1,4 +1,6 @@
-from autosub import srt_time, wrap, group_words, to_srt, MAX_LINE
+from unittest.mock import patch
+
+from autosub import srt_time, wrap, group_words, to_srt, main, MAX_LINE
 
 
 def test_srt_time():
@@ -13,13 +15,32 @@ def test_wrap_balances_two_lines():
     assert wrap("short") == "short"
 
 
+def test_wrap_keeps_text_without_spaces():
+    assert wrap("a" * 50) == "a" * 50
+
+
 def test_group_words_splits_on_sentence_and_length():
     words = [(0.0, 0.5, " Hello"), (0.5, 1.0, " there."), (1.2, 1.5, " Next")]
     assert group_words(words) == [(0.0, 1.0, "Hello there."), (1.2, 1.5, "Next")]
     long = [(i * 0.3, i * 0.3 + 0.3, " word") for i in range(40)]
     cues = group_words(long)
-    assert all(len(t) <= MAX_LINE * 2 and e - s <= 6.0 for s, e, t in cues)
+    assert all(e - s <= 6.0 for s, e, _ in cues)
+    assert all(len(line) <= MAX_LINE for _, _, t in cues for line in wrap(t).split("\n"))
     assert sum(len(t.split()) for _, _, t in cues) == 40
+
+
+def test_group_words_splits_after_a_hindi_sentence():
+    assert len(group_words([(0.0, 0.5, " नमस्ते।"), (0.5, 1.0, " हाँ")])) == 2
+
+
+def test_bad_output_path_is_refused_before_transcribing():
+    for bad in ("no-such-folder/a.srt", "."):  # "." is a folder, not a file
+        with patch("sys.argv", ["autosub.py", __file__, "-o", bad]):
+            try:
+                main()
+            except SystemExit:
+                continue
+        raise AssertionError(f"accepted {bad}")
 
 
 def test_to_srt():

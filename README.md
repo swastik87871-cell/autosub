@@ -24,7 +24,7 @@ Raw speech-to-text output is also not good subtitles: Whisper produces segments 
    - max 6 seconds on screen
    - a new cue starts at each sentence end
 4. **A dependency bug found on a fresh install.** The first real run crashed with `TypeError: open() got an unexpected keyword argument 'metadata_errors'`. A clean `pip install` pulled PyAV 19, which dropped an argument that faster-whisper 1.2.1 still passes. Pinning `av<16` in `requirements.txt` fixed it.
-5. **Tests.** `test_autosub.py` checks the timestamp format, line wrapping, and cue grouping. Run `python -m pytest`.
+5. **Tests.** `test_autosub.py` checks the timestamp format, line wrapping, and cue grouping. Run `pip install pytest`, then `python -m pytest`.
 
 ## Result
 
